@@ -10,6 +10,7 @@ import { startAutoUpload, syncAccount } from "@/lib/sync";
 
 const menu = [
   { href: "/", icon: "🏠", name: "홈" },
+  { href: "/vocab", icon: "🔤", name: "단어" },
   { href: "/scan", icon: "📷", name: "스캔" },
   { href: "/practice", icon: "📝", name: "문제 풀기" },
   { href: "/review", icon: "📚", name: "오답 노트" },
@@ -44,7 +45,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-slate-50 text-slate-900 md:flex">
       <aside className="hidden border-r border-slate-200 bg-white p-6 md:block md:w-64 md:shrink-0">
         <p className="text-2xl font-bold text-indigo-600">TOEIC MATE</p>
-        <p className="mt-1 text-sm text-slate-500">Part 5 약점 공략</p>
+        <p className="mt-1 text-sm text-slate-500">토익 단어와 Part 5</p>
         <nav className="mt-8 flex flex-col gap-2">
           {menu.map((m) => (
             <Link

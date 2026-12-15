@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "build:android": "node scripts/build-android.mjs",
-    "qa": "node scripts/qa-server.mjs"
+    "qa": "node scripts/qa-server.mjs",
+    "test": "node --test \"lib/**/*.test.mjs\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.15.0",
