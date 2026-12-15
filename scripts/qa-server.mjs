@@ -21,6 +21,9 @@ mock.on("listening", () => {
       ...process.env,
       ANTHROPIC_API_KEY: "qa-mock",
       ANTHROPIC_BASE_URL: `http://127.0.0.1:${MOCK_PORT}`,
+      // 가짜 AI 키와 함께일 때만 로그인·사용량 확인을 건너뜁니다 (lib/server-auth.ts).
+      // 로그인 확인까지 테스트하려면 QA_SKIP_AUTH=0 npm run qa
+      QA_SKIP_AUTH: process.env.QA_SKIP_AUTH ?? "1",
     },
   });
   app.on("exit", (code) => process.exit(code ?? 0));

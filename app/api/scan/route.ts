@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { authorizeAI } from "@/lib/server-auth";
 import { askClaude, respond, TYPE_GUIDE, UserError } from "@/lib/claude";
 import { TYPE_IDS, type ScannedItem } from "@/lib/types";
 
@@ -48,6 +49,8 @@ export async function POST(request: Request) {
     const body = Body.safeParse(await request.json().catch(() => null));
     if (!body.success)
       throw new UserError("사진을 읽을 수 없거나 크기가 너무 큽니다.");
+    // 형식이 맞는 요청만 사용량에 셉니다. 한도를 넘으면 여기서 멈추고 AI를 부르지 않습니다.
+    await authorizeAI(request);
 
     const { items } = await askClaude(Scan, SYSTEM, [
       {

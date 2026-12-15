@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { shuffle } from "@/lib/analysis";
+import { authorizeAI } from "@/lib/server-auth";
 import { askClaude, respond, TYPE_GUIDE, UserError } from "@/lib/claude";
 import { TYPE_IDS, typeName, type Question } from "@/lib/types";
 
@@ -66,6 +67,8 @@ export async function POST(request: Request) {
       body.data.plan.reduce((n, p) => n + p.count, 0) > 20
     )
       throw new UserError("출제 요청 형식이 올바르지 않습니다.");
+    // 형식이 맞는 요청만 사용량에 셉니다. 한도를 넘으면 여기서 멈추고 AI를 부르지 않습니다.
+    await authorizeAI(request);
 
     const request_ = body.data.plan.map((p) => ({
       type: p.type,

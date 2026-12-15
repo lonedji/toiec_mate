@@ -22,4 +22,6 @@ Android Studio 2026.1.4 이상이 필요합니다. 화면 코드를 바꿀 때�
 1. `npm run build:android`
 2. `npx cap open android`
 3. Android Studio에서 기기를 고르고 ▶ 실행
-4. 앱의 홈 → 서버 주소 설정에 PC 주소 입력 (에뮬레이터는 `10.0.2.2:3000`)
+4. PC 서버로 시험할 때만 앱의 설정 → 고급: AI 서버 주소에 PC 주소 입력 (에뮬레이터는 `10.0.2.2:3000`). 비우면 배포된 기본 서버를 씁니다.
+
+`npm run qa` 는 로그인·사용량 확인을 건너뜁니다 (가짜 AI 키일 때만). 로그인 확인까지 보려면 `QA_SKIP_AUTH=0 npm run qa`.
