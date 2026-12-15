@@ -5,12 +5,18 @@ import { analyze, unresolvedWrong, weakTypes } from "@/lib/analysis";
 import { useIsNative } from "@/lib/native";
 import { useStore } from "@/lib/store";
 import { typeName } from "@/lib/types";
+import {
+  summarize,
+  useVocabStore,
+  type VocabSummary,
+} from "@/lib/vocab/store";
 import { card, Loading, Title } from "./_components/shell";
 import { WeakList } from "./_components/weak-list";
 
 export default function Home() {
   const store = useStore();
   const native = useIsNative();
+  const vocab = useVocabStore();
   if (!store)
     return (
       <>
@@ -58,6 +64,8 @@ export default function Home() {
         </div>
       </section>
 
+      {vocab && <VocabCard {...summarize(vocab)} />}
+
       {native && (
         <Link
           href="/settings"
@@ -94,5 +102,25 @@ export default function Home() {
         </section>
       )}
     </>
+  );
+}
+
+function VocabCard({
+  due,
+  fresh,
+}: Pick<VocabSummary, "due" | "fresh">) {
+  const total = due.length + fresh.length;
+  return (
+    <Link
+      href="/vocab"
+      className="mt-5 flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4"
+    >
+      <span className="font-semibold text-slate-700">🔤 오늘의 단어</span>
+      <span className="text-sm text-slate-500">
+        {total > 0
+          ? `복습 ${due.length} · 새 단어 ${fresh.length} →`
+          : "오늘 학습 완료 ✓"}
+      </span>
+    </Link>
   );
 }
