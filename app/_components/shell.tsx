@@ -5,6 +5,8 @@ import { Capacitor } from "@capacitor/core";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { startAuth } from "@/lib/auth";
+import { startAutoUpload, syncAccount } from "@/lib/sync";
 
 const menu = [
   { href: "/", icon: "🏠", name: "홈" },
@@ -12,10 +14,19 @@ const menu = [
   { href: "/practice", icon: "📝", name: "문제 풀기" },
   { href: "/review", icon: "📚", name: "오답 노트" },
   { href: "/analysis", icon: "📊", name: "학습 분석" },
+  { href: "/settings", icon: "⚙️", name: "설정" },
 ];
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+
+  // 로그인 상태를 확인하고, 로그인돼 있으면 계정의 학습 기록과 맞춥니다.
+  useEffect(() => {
+    startAutoUpload();
+    startAuth((session) => {
+      syncAccount(session.user.id).catch(() => {});
+    });
+  }, []);
 
   // Android 뒤로 가기: 앞 화면이 있으면 돌아가고, 없으면 앱을 닫습니다.
   useEffect(() => {

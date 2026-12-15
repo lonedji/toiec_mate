@@ -83,8 +83,50 @@ export const getStore = (): Store => (cache ??= read());
 export const useStore = () =>
   useSyncExternalStore<Store | null>(subscribe, getStore, () => null);
 
+export type Records = { questions: Question[]; attempts: Attempt[] };
+
+/** 이 기기에 저장된 사용자 문제(기본 문제 제외)와 기록 */
+export function localRecords(): Records {
+  return {
+    questions: readArray(BANK_KEY) as Question[],
+    attempts: readArray(ATTEMPTS_KEY)
+      .map(normalizeAttempt)
+      .filter((a) => a !== null),
+  };
+}
+
+/** 계정에서 받아 온 기록 중 이 기기에 없는 것만 더합니다. */
+export function mergeRecords(remote: Records) {
+  const local = localRecords();
+  const haveQ = new Set(local.questions.map((q) => q.id));
+  const haveA = new Set(local.attempts.map((a) => a.id));
+  const questions = remote.questions.filter((q) => !haveQ.has(q.id));
+  const attempts = remote.attempts.filter((a) => !haveA.has(a.id));
+  if (!questions.length && !attempts.length) return;
+  // 계정에 이미 있는 기록이므로 다시 올리지 않습니다.
+  write({ questions, attempts });
+}
+
+/** 다른 계정으로 바꾸거나 로그아웃할 때 이 기기의 기록을 지웁니다. */
+export function clearRecords() {
+  localStorage.removeItem(BANK_KEY);
+  localStorage.removeItem(ATTEMPTS_KEY);
+  refresh();
+}
+
+let onSaved: ((added: Records) => void) | null = null;
+/** 새로 저장한 기록을 계정에도 올리도록 sync.ts가 등록합니다. */
+export const setOnSaved = (fn: typeof onSaved) => {
+  onSaved = fn;
+};
+
 /** 문제와 기록은 함께 저장되거나 함께 실패합니다. 실패하면 예외를 던집니다. */
 export function save(add: { questions?: Question[]; attempts?: Attempt[] }) {
+  write(add);
+  onSaved?.({ questions: add.questions ?? [], attempts: add.attempts ?? [] });
+}
+
+function write(add: { questions?: Question[]; attempts?: Attempt[] }) {
   const oldBank = localStorage.getItem(BANK_KEY);
   try {
     if (add.questions?.length) {

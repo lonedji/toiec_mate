@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { analyze, unresolvedWrong, weakTypes } from "@/lib/analysis";
-import { useIsNative } from "@/lib/native";
+import { useAuth } from "@/lib/auth";
 import { useStore } from "@/lib/store";
 import { typeName } from "@/lib/types";
 import { card, Loading, Title } from "./_components/shell";
@@ -10,7 +10,7 @@ import { WeakList } from "./_components/weak-list";
 
 export default function Home() {
   const store = useStore();
-  const native = useIsNative();
+  const { session } = useAuth();
   if (!store)
     return (
       <>
@@ -58,12 +58,12 @@ export default function Home() {
         </div>
       </section>
 
-      {native && (
+      {session === null && (
         <Link
           href="/settings"
           className="mt-5 block rounded-2xl border border-slate-200 bg-white p-4 font-semibold text-slate-700"
         >
-          ⚙️ 서버 주소 설정
+          🔐 구글로 로그인하고 AI 기능과 기록 백업 사용하기
         </Link>
       )}
 

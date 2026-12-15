@@ -8,7 +8,8 @@
 - Next.js 16 (App Router) + Capacitor 9. Android 앱에는 화면만 정적으로 들어갑니다 (`npm run build:android`, `BUILD_TARGET=android`).
 - AI 기능은 서버 라우트 `app/api/*` 에서만 실행합니다 (`lib/claude.ts`). 앱은 서버 주소로 호출합니다 (`lib/api.ts`, `lib/server-url.ts`).
 - 문제 유형 목록은 `lib/types.ts` 의 `TYPES` 하나가 기준입니다. 스캔, 출제, 통계가 모두 이것을 씁니다.
-- 학습 기록은 현재 `localStorage` (`lib/store.ts`). Supabase 이전 예정 (`lib/supabase.ts`).
+- 학습 기록은 먼저 `localStorage` (`lib/store.ts`)에 저장하고, 로그인하면 Supabase와 동기화합니다 (`lib/sync.ts`). DB 구조와 RLS는 `supabase/migrations/`.
+- 로그인은 Supabase 구글 로그인 (`lib/auth.ts`). AI 라우트는 `lib/server-auth.ts` 의 `authorizeAI` 로 로그인과 하루 사용량을 확인한 뒤에만 AI를 부릅니다. 배포 순서는 `docs/deploy.md`.
 - 이 Next.js 버전은 학습 데이터와 다를 수 있습니다. 코드를 쓰기 전에 `AGENTS.md` 와 `node_modules/next/dist/docs/` 를 확인하세요.
 
 ## 명령
