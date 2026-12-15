@@ -61,12 +61,22 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </nav>
       </aside>
 
-      <main className="min-w-0 flex-1 p-5 pb-28 md:p-10">
+      <main className="relative min-w-0 flex-1 p-5 pb-28 md:p-10">
+        {path !== "/settings" && (
+          <Link
+            href="/settings"
+            aria-label="설정"
+            className="absolute top-4 right-4 rounded-full p-2 text-xl md:hidden"
+          >
+            ⚙️
+          </Link>
+        )}
         <div className="mx-auto max-w-3xl">{children}</div>
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
-        {menu.map((m) => (
+        {/* 하단 메뉴는 칸이 좁아 설정을 빼고, 화면 오른쪽 위 ⚙️ 로 엽니다. */}
+        {menu.filter((m) => m.href !== "/settings").map((m) => (
           <Link
             key={m.href}
             href={m.href}

@@ -16,7 +16,6 @@ import { WeakList } from "./_components/weak-list";
 export default function Home() {
   const store = useStore();
   const { session } = useAuth();
-  const native = useIsNative();
   const vocab = useVocabStore();
   if (!store)
     return (
@@ -65,10 +64,9 @@ export default function Home() {
         </div>
       </section>
 
-      {session === null && (
       {vocab && <VocabCard {...summarize(vocab)} />}
 
-      {native && (
+      {session === null && (
         <Link
           href="/settings"
           className="mt-5 block rounded-2xl border border-slate-200 bg-white p-4 font-semibold text-slate-700"
